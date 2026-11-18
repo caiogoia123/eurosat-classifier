@@ -27,6 +27,7 @@ eurosat-classifier/
 │   └── show_features_model.py  # visualização dos filtros e mapas de ativação
 ├── dataset/raw/EuroSAT/        # imagens + CSVs (não versionado)
 ├── models/                     # modelo treinado (não versionado)
+├── reports/figures/            # gráficos gerados pela avaliação
 └── requirements.txt
 ```
 
@@ -42,7 +43,7 @@ Todos os scripts rodam a partir da raiz do projeto:
 
 ```bash
 python codigo/CNN/train_cnn.py       # treina e salva models/best_model.pt
-python codigo/CNN/evaluate_test.py   # avalia no teste
+python codigo/CNN/evaluate_test.py   # avalia no teste e salva as matrizes de confusão
 ```
 
 ## Modelo
@@ -66,9 +67,38 @@ CNN simples com 3 blocos convolucionais e 549.290 parâmetros:
 | Validação (melhor época: 14) | 86,39% | 0,409 |
 | **Teste** | **86,59%** | **0,398** |
 
+### Por classe (teste)
+
+![Matriz de confusão normalizada](reports/figures/matriz_confusao_normalizada.png)
+
+Cada linha é a classe real e soma 1. A diagonal mostra quanto de cada classe o modelo acertou.
+
+| Classe | Recall | Precisão |
+|---|---|---|
+| AnnualCrop | 85,0% | 90,4% |
+| Forest | 94,3% | 94,6% |
+| HerbaceousVegetation | 85,0% | 84,2% |
+| Highway | **60,0%** | 81,5% |
+| Industrial | 94,4% | 89,1% |
+| Pasture | 83,5% | 86,1% |
+| PermanentCrop | 76,0% | 77,6% |
+| Residential | 97,3% | 95,1% |
+| River | 91,2% | **70,8%** |
+| SeaLake | 94,0% | 94,3% |
+
+- **Recall:** das imagens que eram da classe, quantas o modelo acertou.
+- **Precisão:** das vezes que o modelo chutou a classe, quantas estavam certas.
+
+**Principais erros:**
+- **Highway → River (18%)**: é o maior erro. Puxa o recall da Highway para 60% e a precisão do River para 71%.
+- **PermanentCrop → HerbaceousVegetation (11%)**: plantações e vegetação se confundem entre si.
+
+A matriz em contagem absoluta está em [`reports/figures/matriz_confusao.png`](reports/figures/matriz_confusao.png).
+
 ## Próximos passos
 
-- [ ] Matriz de confusão e acurácia por classe
+- [x] Matriz de confusão e acurácia por classe
+- [ ] Galeria de erros (ver as imagens que o modelo errou)
 - [ ] Curvas de treino (loss e acurácia por época)
 - [ ] Data augmentation e Dropout
 - [ ] BatchNorm e scheduler de learning rate

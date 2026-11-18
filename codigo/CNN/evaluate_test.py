@@ -164,6 +164,18 @@ plotar_matriz(matriz_confusao, nomes,
               "reports/figures/matriz_confusao.png")
 plt.show()
 
+# --------- Matriz Normalizada ------
+
+total_por_linha_ajustado = total_por_linha.unsqueeze(1)
+matriz_norm = matriz_confusao / total_por_linha_ajustado
+
+plotar_matriz(matriz_norm, nomes,
+              "Matriz de confusão - teste (normalizada por linha)",
+              "reports/figures/matriz_confusao_normalizada.png",
+              formato="{:.2f}")
+plt.show()
+
+
 '''
 
 # ---------- Carregar o melhor modelo ----------
