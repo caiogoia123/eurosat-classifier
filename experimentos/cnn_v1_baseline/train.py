@@ -12,7 +12,8 @@ from torchvision import transforms
 torch.manual_seed(42)
 
 # ---------- Caminhos ----------
-DATA_DIR = Path("dataset/raw/EuroSAT")   # ajuste se rodar de dentro de notebooks/
+DATA_DIR = Path("dataset/raw/EuroSAT")
+MODEL_PATH = Path("experimentos/cnn_v1_baseline/models/best_model.pt")
 device = "cuda" if torch.cuda.is_available() else "cpu"
 print("Usando:", device)
 
@@ -97,7 +98,7 @@ for epoch in range(40):
     if val_loss < best_val_loss:
         best_val_loss = val_loss
         count = 0
-        torch.save(model.state_dict(), "models/best_model.pt")
+        torch.save(model.state_dict(), MODEL_PATH)
     else:
         count += 1
     
@@ -106,7 +107,7 @@ for epoch in range(40):
         break
 
 # ---------- Carregar o melhor modelo ----------
-model.load_state_dict(torch.load("models/best_model.pt"))
+model.load_state_dict(torch.load(MODEL_PATH))
 
 # ---------- Testar uma imagem ----------
 label_map = json.loads((DATA_DIR / "label_map.json").read_text())

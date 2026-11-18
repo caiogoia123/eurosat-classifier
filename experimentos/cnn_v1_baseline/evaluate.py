@@ -10,8 +10,9 @@ import matplotlib.pyplot as plt
 import math
 
 # ---------- Caminhos ----------
-DATA_DIR = Path("dataset/raw/EuroSAT")   # ajuste se rodar de dentro de notebooks/
-DATA_MODEL = Path("models/best_model.pt")
+DATA_DIR = Path("dataset/raw/EuroSAT")
+DATA_MODEL = Path("experimentos/cnn_v1_baseline/models/best_model.pt")
+FIG_DIR = Path("experimentos/cnn_v1_baseline/figures")
 label_map = json.loads((DATA_DIR / "label_map.json").read_text())
 device = "cuda" if torch.cuda.is_available() else "cpu"
 print("Usando:", device)
@@ -153,7 +154,7 @@ def plotar_matriz(matriz, nomes, titulo, caminho, formato="{:d}"):
                     ha="center", va="center", color=cor, fontsize=9)
 
     fig.tight_layout()
-    Path(caminho).parent.mkdir(parents=True, exist_ok=True)   # cria reports/figures se não existir
+    Path(caminho).parent.mkdir(parents=True, exist_ok=True)   # cria a pasta figures se não existir
     fig.savefig(caminho, dpi=150, bbox_inches="tight")
     return fig
 
@@ -162,7 +163,7 @@ nomes = [idx_label_map[i] for i in range(len(idx_label_map))]
 
 plotar_matriz(matriz_confusao, nomes,
               "Matriz de confusão - teste (contagem)",
-              "reports/figures/matriz_confusao.png")
+              FIG_DIR / "matriz_confusao.png")
 
 # --------- Matriz Normalizada ------
 
@@ -171,7 +172,7 @@ matriz_norm = matriz_confusao / total_por_linha_ajustado
 
 plotar_matriz(matriz_norm, nomes,
               "Matriz de confusão - teste (normalizada por linha)",
-              "reports/figures/matriz_confusao_normalizada.png",
+              FIG_DIR / "matriz_confusao_normalizada.png",
               formato="{:.2f}")
 # plt.show()
 
@@ -201,7 +202,7 @@ comparar_galerias({
     "Highway certas":           idx_acertos_highway,
     "Highway → River (erros)":  idx_errors,
     "River certos":             idx_acertos_river,
-}, test_ds, "reports/figures/comparacao_highway_river.png")
+}, test_ds, FIG_DIR / "comparacao_highway_river.png")
 plt.show()
 
 

@@ -8,7 +8,7 @@ from torch import nn
 from torchvision import transforms
 
 DATA_DIR = Path("dataset/raw/EuroSAT")
-MODEL_PATH = Path("models/best_model.pt")
+MODEL_PATH = Path("experimentos/cnn_v1_baseline/models/best_model.pt")
 IMG_PATH = DATA_DIR / "AnnualCrop/AnnualCrop_142.jpg"   # troque para testar outras imagens
 
 # ---------------------------------------------------------------

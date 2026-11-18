@@ -9,7 +9,7 @@ from torchvision import transforms
 torch.set_printoptions(precision=3, sci_mode=False)
 
 DATA_DIR = Path("dataset/raw/EuroSAT")
-MODEL_PATH = Path("models/best_model.pt")
+MODEL_PATH = Path("experimentos/cnn_v1_baseline/models/best_model.pt")
 IMG_PATH = DATA_DIR / "AnnualCrop/AnnualCrop_142.jpg"
 
 # ---------------------------------------------------------------

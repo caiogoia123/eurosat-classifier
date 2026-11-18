@@ -18,16 +18,20 @@ O dataset não está no repositório (cerca de 2 GB). Baixe pelo Kaggle e extrai
 
 ## Estrutura
 
+Cada versão do modelo tem a sua pasta, com código, modelo, figuras e notas. Depois de pronta, uma versão não é mais alterada.
+
 ```
 eurosat-classifier/
-├── codigo/CNN/
-│   ├── train_cnn.py            # treino com early stopping
-│   ├── evaluate_test.py        # avaliação no conjunto de teste
-│   ├── inspect_model.py        # passo a passo do modelo, camada por camada
-│   └── show_features_model.py  # visualização dos filtros e mapas de ativação
-├── dataset/raw/EuroSAT/        # imagens + CSVs (não versionado)
-├── models/                     # modelo treinado (não versionado)
-├── reports/figures/            # gráficos gerados pela avaliação
+├── dataset/raw/EuroSAT/            # imagens + CSVs (não versionado)
+├── experimentos/
+│   └── cnn_v1_baseline/
+│       ├── train.py                # treino com early stopping
+│       ├── evaluate.py             # avaliação no teste
+│       ├── inspect_model.py        # passo a passo do modelo, camada por camada
+│       ├── show_features.py        # filtros e mapas de ativação
+│       ├── models/                 # modelo treinado (não versionado)
+│       ├── figures/                # gráficos gerados pela avaliação
+│       └── NOTAS.md                # o que mudou, resultados e aprendizados
 └── requirements.txt
 ```
 
@@ -42,11 +46,17 @@ pip install -r requirements.txt
 Todos os scripts rodam a partir da raiz do projeto:
 
 ```bash
-python codigo/CNN/train_cnn.py       # treina e salva models/best_model.pt
-python codigo/CNN/evaluate_test.py   # avalia no teste e salva as matrizes de confusão
+python experimentos/cnn_v1_baseline/train.py      # treina e salva o modelo
+python experimentos/cnn_v1_baseline/evaluate.py   # avalia no teste e salva as figuras
 ```
 
-## Modelo
+## Evolução do modelo
+
+| Versão | Mudança | Acurácia (teste) | Recall Highway |
+|---|---|---|---|
+| [v1](experimentos/cnn_v1_baseline/NOTAS.md) | baseline | 86,59% | 60,0% |
+
+## Modelo (v1)
 
 CNN simples com 3 blocos convolucionais e 549.290 parâmetros:
 
@@ -60,7 +70,7 @@ CNN simples com 3 blocos convolucionais e 549.290 parâmetros:
 - Early stopping: paciência de 5 épocas sobre a loss de validação
 - Treinado em CPU
 
-## Resultados
+## Resultados (v1)
 
 | Conjunto | Acurácia | Loss |
 |---|---|---|
@@ -69,7 +79,7 @@ CNN simples com 3 blocos convolucionais e 549.290 parâmetros:
 
 ### Por classe (teste)
 
-![Matriz de confusão normalizada](reports/figures/matriz_confusao_normalizada.png)
+![Matriz de confusão normalizada](experimentos/cnn_v1_baseline/figures/matriz_confusao_normalizada.png)
 
 Cada linha é a classe real e soma 1. A diagonal mostra quanto de cada classe o modelo acertou.
 
@@ -93,12 +103,17 @@ Cada linha é a classe real e soma 1. A diagonal mostra quanto de cada classe o 
 - **Highway → River (18%)**: é o maior erro. Puxa o recall da Highway para 60% e a precisão do River para 71%.
 - **PermanentCrop → HerbaceousVegetation (11%)**: plantações e vegetação se confundem entre si.
 
-A matriz em contagem absoluta está em [`reports/figures/matriz_confusao.png`](reports/figures/matriz_confusao.png).
+A matriz em contagem absoluta está em [`matriz_confusao.png`](experimentos/cnn_v1_baseline/figures/matriz_confusao.png).
+
+**Por que o modelo erra:** comparando as imagens, as Highways confundidas com River têm fundo de floresta escura, o mesmo contexto dos rios. O modelo olha mais a cor e o fundo do que a forma da faixa.
+
+![Comparação Highway × River](experimentos/cnn_v1_baseline/figures/comparacao_highway_river.png)
 
 ## Próximos passos
 
 - [x] Matriz de confusão e acurácia por classe
-- [ ] Galeria de erros (ver as imagens que o modelo errou)
+- [x] Galeria de erros (ver as imagens que o modelo errou)
+- [ ] v2: ColorJitter no treino
 - [ ] Curvas de treino (loss e acurácia por época)
 - [ ] Data augmentation e Dropout
 - [ ] BatchNorm e scheduler de learning rate
