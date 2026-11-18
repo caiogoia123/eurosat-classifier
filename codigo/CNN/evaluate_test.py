@@ -6,6 +6,7 @@ from PIL import Image
 from torch import nn
 from torch.utils.data import DataLoader, Dataset
 from torchvision import transforms
+import matplotlib.pyplot as plt
 
 # ---------- Caminhos ----------
 DATA_DIR = Path("dataset/raw/EuroSAT")   # ajuste se rodar de dentro de notebooks/
@@ -124,6 +125,45 @@ for i in range(0,10,1):
 test_loss = test_loss / len(test_loader)
 print("-------- Resultado Final --------")
 print(f"Teste: loss {test_loss:.3f}, acc {test_correct / len(test_ds):.2%}")
+
+# --------- Plotagem de Gráficos ------
+
+def plotar_matriz(matriz, nomes, titulo, caminho, formato="{:d}"):
+    matriz = matriz.cpu().numpy()                      # tensor -> numpy (o matplotlib prefere)
+
+    fig, ax = plt.subplots(figsize=(10, 8))
+    im = ax.imshow(matriz, cmap="Blues")
+    fig.colorbar(im, ax=ax)
+
+    # nomes nos eixos
+    ax.set_xticks(range(len(nomes)), labels=nomes, rotation=45, ha="right")
+    ax.set_yticks(range(len(nomes)), labels=nomes)
+    ax.set_xlabel("Previsto")
+    ax.set_ylabel("Real")
+    ax.set_title(titulo)
+
+    # número dentro de cada célula (texto branco nas células escuras)
+    limite = matriz.max() / 2
+    for linha in range(matriz.shape[0]):
+        for coluna in range(matriz.shape[1]):
+            valor = matriz[linha, coluna]
+            cor = "white" if valor > limite else "black"
+            ax.text(coluna, linha, formato.format(valor),
+                    ha="center", va="center", color=cor, fontsize=9)
+
+    fig.tight_layout()
+    Path(caminho).parent.mkdir(parents=True, exist_ok=True)   # cria reports/figures se não existir
+    fig.savefig(caminho, dpi=150, bbox_inches="tight")
+    return fig
+
+
+nomes = [idx_label_map[i] for i in range(len(idx_label_map))]
+
+plotar_matriz(matriz_confusao, nomes,
+              "Matriz de confusão - teste (contagem)",
+              "reports/figures/matriz_confusao.png")
+plt.show()
+
 '''
 
 # ---------- Carregar o melhor modelo ----------
