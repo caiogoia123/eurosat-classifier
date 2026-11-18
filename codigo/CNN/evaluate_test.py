@@ -7,6 +7,7 @@ from torch import nn
 from torch.utils.data import DataLoader, Dataset
 from torchvision import transforms
 import matplotlib.pyplot as plt
+import math
 
 # ---------- Caminhos ----------
 DATA_DIR = Path("dataset/raw/EuroSAT")   # ajuste se rodar de dentro de notebooks/
@@ -162,7 +163,6 @@ nomes = [idx_label_map[i] for i in range(len(idx_label_map))]
 plotar_matriz(matriz_confusao, nomes,
               "Matriz de confusão - teste (contagem)",
               "reports/figures/matriz_confusao.png")
-plt.show()
 
 # --------- Matriz Normalizada ------
 
@@ -173,6 +173,38 @@ plotar_matriz(matriz_norm, nomes,
               "Matriz de confusão - teste (normalizada por linha)",
               "reports/figures/matriz_confusao_normalizada.png",
               formato="{:.2f}")
+# plt.show()
+
+# -------- Galeria de Erros -------
+
+idx_errors = torch.where((all_labels==3) & (all_preds==8))[0]
+idx_acertos_highway = torch.where((all_labels==3) & (all_preds==3))[0]
+idx_acertos_river = torch.where((all_labels==8) & (all_preds==8))[0]
+
+def comparar_galerias(grupos, dataset, caminho, n=8):
+    fig, axes = plt.subplots(len(grupos), n, figsize=(n * 1.8, len(grupos) * 2.1))
+    for linha, (titulo, indices) in enumerate(grupos.items()):
+        for coluna in range(n):
+            ax = axes[linha, coluna]
+            ax.axis("off")
+            if coluna < len(indices):
+                img, _ = dataset[indices[coluna].item()]
+                ax.imshow(img.permute(1, 2, 0))
+        axes[linha, 0].set_title(titulo, loc="left", fontsize=10, fontweight="bold")
+    fig.tight_layout()
+    Path(caminho).parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(caminho, dpi=150, bbox_inches="tight")
+    return fig
+
+
+comparar_galerias({
+    "Highway certas":           idx_acertos_highway,
+    "Highway → River (erros)":  idx_errors,
+    "River certos":             idx_acertos_river,
+}, test_ds, "reports/figures/comparacao_highway_river.png")
+plt.show()
+
+
 plt.show()
 
 
