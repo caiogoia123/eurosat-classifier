@@ -64,10 +64,10 @@ loss_fn   = nn.CrossEntropyLoss()
 optimizer = torch.optim.Adam(model.parameters(), lr=1e-3)
 best_val_loss = float("inf")
 count = 0
-patience = 10
+patience = 20
 
 # ---------- Treino + validação ----------
-for epoch in range(60):
+for epoch in range(100):
     start = time.time()
 
     # ----- treino -----

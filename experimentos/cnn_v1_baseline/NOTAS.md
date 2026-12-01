@@ -9,24 +9,48 @@ Primeira versão: CNN simples construída do zero, sem augmentation nem regulari
 ```
 
 - 549.290 parâmetros
-- CrossEntropyLoss, Adam (lr = 0,001), batch 64
-- Early stopping: paciência de 5 épocas sobre a loss de validação
+- CrossEntropyLoss, Adam (lr = 0,001), batch 64, seed 42
+- Até 100 épocas, early stopping com paciência de 20 épocas sobre a loss de validação
 - Transform: só `ToTensor()`
 
 ## Resultados
 
 | Conjunto | Acurácia | Loss |
 |---|---|---|
-| Validação (melhor época: 14) | 86,39% | 0,409 |
-| **Teste** | **86,59%** | **0,398** |
+| Validação (melhor época: 14) | 86,11% | 0,410 |
+| **Teste** | **86,41%** | **0,412** |
 
-Pior classe: **Highway**, com recall de 60%. A maior confusão é **Highway → River**: 44 imagens, ou 18% das Highways.
+O treino parou na época 34, depois de 20 épocas sem melhora. O maior intervalo entre dois recordes de `val_loss` foi de 3 épocas, então a paciência maior não mudou nada.
 
-## O que aprendi com os erros
+| Classe | Recall | Precisão |
+|---|---|---|
+| AnnualCrop | 84,3% | 91,7% |
+| Forest | 98,0% | 89,9% |
+| HerbaceousVegetation | 83,0% | 83,6% |
+| Highway | **64,0%** | 82,1% |
+| Industrial | 93,6% | 94,0% |
+| Pasture | 78,5% | 86,3% |
+| PermanentCrop | 78,4% | 73,1% |
+| Residential | 99,0% | 90,0% |
+| River | 88,0% | 74,8% |
+| SeaLake | 91,0% | 97,2% |
 
-Na galeria de erros (`figures/comparacao_highway_river.png`), as Highways confundidas com River têm em comum um **fundo de floresta verde-escura** e um tom geral escuro, às vezes azulado. É o mesmo contexto dos rios. Já as Highways que o modelo acerta costumam ter um fundo claro, de plantação ou cidade.
+Pior classe: **Highway**. A maior confusão é **Highway → River**: 30 imagens, ou 12% das Highways.
 
-Conclusão: o modelo se apoia mais na **cor e no fundo** do que na **forma** da faixa. O rio é largo e curvo; a estrada é fina e reta.
+## O que aprendi
+
+**Overfitting.** Na época em que parou, o modelo tinha 97% de acerto no treino e 85% na validação. Depois da época 14 ele só decorava o treino, e a loss de validação subia.
+
+**Cor e fundo, não forma.** Na galeria de erros (`figures/comparacao_highway_river.png`), as Highways confundidas com River têm em comum um **fundo de floresta verde-escura** e um tom geral escuro, às vezes azulado. É o mesmo contexto dos rios. Já as Highways que o modelo acerta costumam ter um fundo claro, de plantação ou cidade. O modelo se apoia mais na **cor e no fundo** do que na **forma** da faixa. O rio é largo e curvo; a estrada é fina e reta.
+
+## Histórico
+
+| Rodada | Protocolo | Melhor época | Teste |
+|---|---|---|---|
+| Original | até 40 épocas, paciência 5 | 14 | 86,59% (loss 0,398); Highway 60%, Highway → River 44 |
+| Atual | até 100 épocas, paciência 20 | 14 | 86,41% (loss 0,412) |
+
+A diferença entre as duas é ruído: mesma época escolhida, e as contas em paralelo na CPU mudam um pouco os arredondamentos.
 
 ## Próximo passo
 
