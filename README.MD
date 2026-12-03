@@ -34,11 +34,12 @@ eurosat-classifier/
 │   │   └── NOTAS.md                  # o que mudou, resultados e aprendizados
 │   ├── cnn_v2_colorjitter/           # mesma estrutura (train, evaluate, models, figures, NOTAS)
 │   ├── cnn_v3_flips/
-│   └── cnn_v4_dropout/
-│       ├── NOTAS.md
-│       └── runs/
-│           ├── p0.2/                 # train, evaluate, models, figures
-│           └── p0.5/                 # valor escolhido
+│   ├── cnn_v4_dropout/
+│   │   ├── NOTAS.md
+│   │   └── runs/
+│   │       ├── p0.2/                 # train, evaluate, models, figures
+│   │       └── p0.5/                 # valor escolhido
+│   └── cnn_v5_filter/                # mesma estrutura da v1
 └── requirements.txt
 ```
 
@@ -53,22 +54,29 @@ pip install -r requirements.txt
 Todos os scripts rodam a partir da raiz do projeto. Exemplo com a melhor versão:
 
 ```bash
-python experimentos/cnn_v4_dropout/runs/p0.5/train.py      # treina e salva o melhor modelo
-python experimentos/cnn_v4_dropout/runs/p0.5/evaluate.py   # avalia no teste e salva as figuras
+python experimentos/cnn_v5_filter/train.py      # treina e salva o melhor modelo
+python experimentos/cnn_v5_filter/evaluate.py   # avalia no teste e salva as figuras
 ```
 
 ## Modelo
 
-Todas as versões usam a mesma CNN, com 3 blocos convolucionais e 549.290 parâmetros. A v4 acrescenta um Dropout, que não tem parâmetros:
+Todas as versões usam a mesma estrutura de CNN, com 3 blocos convolucionais:
 
 ```
-[3, 64, 64] → Conv+ReLU+Pool ×3 → [64, 8, 8] → Flatten → Linear(128) + ReLU → Dropout (v4) → Linear(10)
+[3, 64, 64] → Conv+ReLU+Pool ×3 → Flatten → Linear(128) + ReLU → Dropout (v4 em diante) → Linear(10)
 ```
+
+| Versões | Filtros por bloco | Saída das convs | Parâmetros |
+|---|---|---|---|
+| v1 a v4 | 16 / 32 / 64 | [64, 8, 8] | 549.290 |
+| v5 | 32 / 64 / 128 | [128, 8, 8] | 1.143.242 |
+
+O Dropout não tem parâmetros.
 
 **Protocolo de treino (igual para todas as versões):**
 - Loss: CrossEntropyLoss
 - Otimizador: Adam (lr = 0,001), batch 64, seed 42
-- Early stopping com paciência de 20 épocas sobre a loss de validação, com teto de 100 épocas. A rodada final da v4 encostou nesse teto e foi refeita com teto de 200; o resultado não mudou
+- Early stopping com paciência de 20 épocas sobre a loss de validação. O teto era de 100 épocas; a rodada final da v4 encostou nele e foi refeita com teto de 200 (o resultado não mudou), e a partir daí o teto ficou em 200
 - O modelo salvo é o da época com menor loss de validação
 - O teste só é usado no fim, para avaliar o modelo escolhido
 - Treinado em CPU
@@ -80,48 +88,50 @@ Todas as versões usam a mesma CNN, com 3 blocos convolucionais e 549.290 parâm
 | [v1](experimentos/cnn_v1_baseline/NOTAS.md) | baseline | 14 | 0,410 | 86,41% | 0,412 | 64,0% |
 | [v2](experimentos/cnn_v2_colorjitter/NOTAS.md) | ColorJitter no treino | 16 | 0,456 | 84,52% | 0,448 | 65,2% |
 | [v3](experimentos/cnn_v3_flips/NOTAS.md) | flips horizontal e vertical no treino | 48 | 0,270 | 91,19% | 0,283 | 82,8% |
-| [v4](experimentos/cnn_v4_dropout/NOTAS.md) | Dropout 0,5 antes da última camada | 95 | 0,214 | **93,89%** | **0,208** | **90,4%** |
+| [v4](experimentos/cnn_v4_dropout/NOTAS.md) | Dropout 0,5 antes da última camada | 95 | 0,214 | 93,89% | 0,208 | **90,4%** |
+| [v5](experimentos/cnn_v5_filter/NOTAS.md) | o dobro de filtros (32 / 64 / 128) | 38 | **0,189** | **94,00%** | **0,192** | 88,0% |
 
 **O que cada versão ensinou:**
 - **v1:** o modelo decora o treino (overfitting). Na época em que parou, tinha 97% de acerto no treino e 85% na validação. Ele também confunde Highway com River olhando o fundo e a cor da imagem, não a forma.
 - **v2 (resultado negativo):** variar brilho, contraste e cor atrapalhou. Nessas imagens a cor é uma pista legítima: os tons de verde separam as classes de vegetação. HerbaceousVegetation caiu de 83% para 71%.
 - **v3:** girar e espelhar as imagens não muda a classe de uma foto de satélite, mas impede o modelo de decorar. Ele treinou por mais tempo (melhor época 48 contra 14) e ganhou quase 5 pontos.
 - **v4:** desligar neurônios aleatórios no treino atacou o overfitting que sobrava. Testei p = 0,2 e p = 0,5 e escolhi 0,5 pela loss de validação (0,214 contra 0,240). A Highway, pior classe desde a v1, chegou a 90%.
+- **v5:** dobrar os filtros baixou a loss de validação (0,214 → 0,189) e o modelo convergiu bem mais rápido (melhor época 38 contra 95). No teste a acurácia quase empatou (+0,1 ponto), e a confusão HerbaceousVegetation ↔ PermanentCrop não mudou: a hipótese de que mais filtros resolveriam essa textura não se confirmou.
 
-## Resultados (v4, melhor versão)
+## Resultados (v5, melhor versão)
 
 | Conjunto | Acurácia | Loss |
 |---|---|---|
-| Validação (melhor época: 95) | 93,35% | 0,214 |
-| **Teste** | **93,89%** | **0,208** |
+| Validação (melhor época: 38) | 93,80% | 0,189 |
+| **Teste** | **94,00%** | **0,192** |
 
 ### Por classe (teste)
 
-![Matriz de confusão normalizada da v4](experimentos/cnn_v4_dropout/runs/p0.5/figures/matriz_confusao_normalizada.png)
+![Matriz de confusão normalizada da v5](experimentos/cnn_v5_filter/figures/matriz_confusao_normalizada.png)
 
 Cada linha é a classe real e soma 1. A diagonal mostra quanto de cada classe o modelo acertou.
 
-| Classe | Recall v1 | Recall v2 | Recall v3 | Recall v4 | Precisão v4 |
-|---|---|---|---|---|---|
-| AnnualCrop | 84,3% | 88,7% | 94,0% | 93,7% | 91,2% |
-| Forest | 98,0% | 99,0% | 98,7% | 97,3% | 99,3% |
-| HerbaceousVegetation | 83,0% | 71,3% | 84,0% | 88,7% | 91,7% |
-| Highway | 64,0% | 65,2% | 82,8% | **90,4%** | 92,6% |
-| Industrial | 93,6% | 93,6% | 90,4% | 96,0% | 96,8% |
-| Pasture | 78,5% | 75,0% | 88,5% | 91,5% | 92,0% |
-| PermanentCrop | 78,4% | 81,2% | 86,0% | 91,2% | 86,7% |
-| Residential | 99,0% | 96,0% | 99,0% | 99,3% | 98,0% |
-| River | 88,0% | 72,8% | 86,4% | 90,0% | 90,7% |
-| SeaLake | 91,0% | 95,0% | 98,0% | 98,7% | 98,0% |
+| Classe | Recall v1 | Recall v2 | Recall v3 | Recall v4 | Recall v5 | Precisão v5 |
+|---|---|---|---|---|---|---|
+| AnnualCrop | 84,3% | 88,7% | 94,0% | 93,7% | 94,3% | 90,4% |
+| Forest | 98,0% | 99,0% | 98,7% | 97,3% | 98,7% | 98,7% |
+| HerbaceousVegetation | 83,0% | 71,3% | 84,0% | 88,7% | 92,0% | 91,4% |
+| Highway | 64,0% | 65,2% | 82,8% | **90,4%** | 88,0% | 93,6% |
+| Industrial | 93,6% | 93,6% | 90,4% | 96,0% | 93,2% | 97,5% |
+| Pasture | 78,5% | 75,0% | 88,5% | 91,5% | 91,5% | 94,3% |
+| PermanentCrop | 78,4% | 81,2% | 86,0% | 91,2% | 88,0% | 86,6% |
+| Residential | 99,0% | 96,0% | 99,0% | 99,3% | 99,3% | 99,3% |
+| River | 88,0% | 72,8% | 86,4% | 90,0% | 94,8% | 87,8% |
+| SeaLake | 91,0% | 95,0% | 98,0% | 98,7% | 97,3% | 99,7% |
 
 - **Recall:** das imagens que eram da classe, quantas o modelo acertou.
 - **Precisão:** das vezes que o modelo chutou a classe, quantas estavam certas.
 
-**Principais erros que sobraram na v4:**
-- **HerbaceousVegetation → PermanentCrop (19 imagens, 6%)** e o caminho inverso (14). É a maior confusão, e quase não mudou com o Dropout: parece ser um limite do que o modelo consegue enxergar, não overfitting.
-- **Highway ↔ River (9 e 10 imagens, 4%)**. Na v1 eram 30 Highways confundidas com River (12%).
+**Principais erros que sobraram na v5:**
+- **PermanentCrop → HerbaceousVegetation (17 imagens, 7%)** e o caminho inverso (15). É a maior confusão desde a v3, e não mudou nem com mais regularização (v4) nem com mais filtros (v5).
+- **Highway → River (13 imagens, 5%)** e River → Highway (6). Na v1 eram 30 Highways confundidas com River (12%).
 
-A matriz em contagem absoluta está em [`matriz_confusao.png`](experimentos/cnn_v4_dropout/runs/p0.5/figures/matriz_confusao.png).
+A matriz em contagem absoluta está em [`matriz_confusao.png`](experimentos/cnn_v5_filter/figures/matriz_confusao.png).
 
 **Por que o modelo confundia Highway com River (análise da v1):** as Highways confundidas com River têm fundo de floresta escura, o mesmo contexto dos rios. O modelo olhava mais a cor e o fundo do que a forma da faixa.
 
@@ -134,6 +144,8 @@ A matriz em contagem absoluta está em [`matriz_confusao.png`](experimentos/cnn_
 - [x] v2: ColorJitter no treino
 - [x] v3: flips no treino
 - [x] v4: Dropout (0,2 e 0,5)
+- [x] v5: o dobro de filtros
+- [ ] Galeria de erros HerbaceousVegetation × PermanentCrop
 - [ ] Curvas de treino (loss e acurácia por época)
 - [ ] BatchNorm, weight decay e scheduler de learning rate
 - [ ] Transfer learning (ResNet18)
