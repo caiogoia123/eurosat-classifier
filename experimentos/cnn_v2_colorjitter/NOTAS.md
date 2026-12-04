@@ -41,7 +41,7 @@ O treino parou na época 35. O maior intervalo entre dois recordes de `val_loss`
 
 ## O que aprendi
 
-> **Atenção (04/12/2026):** este texto foi escrito com a rodada em CPU (números no Histórico). As tabelas acima são da rodada na GPU; o texto ainda precisa ser revisto.
+_Os números citados nesta seção são da rodada em CPU (ver Histórico)._
 
 **Resultado negativo: a cor é uma pista legítima.** Nessas imagens, os tons de verde são o que separa as classes de vegetação. Tirando essa pista:
 - **HerbaceousVegetation → PermanentCrop** saltou para 55 imagens (18%), contra 19 na v1.

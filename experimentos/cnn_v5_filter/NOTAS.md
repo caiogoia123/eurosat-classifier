@@ -78,7 +78,7 @@ A 1ª rodada na GPU foi feita com o mesmo código e a mesma seed da rodada final
 
 ## O que aprendi
 
-> **Atenção (04/12/2026):** este texto foi escrito com a rodada em CPU (ver Histórico). As tabelas de Resultados são da rodada final na GPU; o texto ainda precisa ser revisto.
+_Os números citados nesta seção são da rodada em CPU (ver Histórico)._
 
 **Melhor na validação, empate na acurácia de teste.** A `val_loss` caiu de 0,214 para 0,189, bem acima do ruído entre rodadas. No teste a acurácia subiu só 0,1 ponto (3 imagens), mas a loss caiu de 0,208 para 0,192: o modelo acerta quase as mesmas imagens, com mais confiança nas respostas certas. Pelo critério combinado (validação), a v5 é a nova melhor versão.
 
@@ -92,7 +92,7 @@ Ficam duas explicações possíveis: o modelo ainda é raso demais para essa tex
 
 Montar a galeria de erros HerbaceousVegetation × PermanentCrop (classes 2 e 6), como foi feito com Highway × River na v1, para decidir entre as duas explicações antes da v6.
 
-**Atualização (04/12/2026):** galeria feita (ver "Galeria HerbaceousVegetation × PermanentCrop" acima). A análise ainda está pendente.
+**Atualização (04/12/2026):** galeria feita (ver "Galeria HerbaceousVegetation × PermanentCrop" acima). A análise não foi feita: o projeto foi encerrado na v5.
 
 ## Arquivos
 

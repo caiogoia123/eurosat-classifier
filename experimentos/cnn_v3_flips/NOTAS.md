@@ -42,7 +42,7 @@ O treino parou na época 62. O maior intervalo entre dois recordes de `val_loss`
 
 ## O que aprendi
 
-> **Atenção (04/12/2026):** este texto foi escrito com a rodada em CPU (números no Histórico). As tabelas acima são da rodada na GPU; o texto ainda precisa ser revisto.
+_Os números citados nesta seção são da rodada em CPU (ver Histórico)._
 
 **Augmentation como regularização.** Com os flips, o modelo continuou melhorando até a época 48; a v1 travou na 14. A distância entre treino e validação na melhor época caiu: 95% contra 91% aqui, contra 97% contra 85% no fim da v1. Ainda sobra um pouco de overfitting.
 

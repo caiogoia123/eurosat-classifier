@@ -109,7 +109,7 @@ Rodada em CPU, até 03/12/2026, para comparação:
 
 **O que cada versão ensinou:**
 
-> **Atenção (04/12/2026):** os itens abaixo foram escritos com a rodada em CPU e ainda precisam ser revistos com a rodada na GPU.
+_Os números citados abaixo são da rodada em CPU._
 
 - **v1:** o modelo decora o treino (overfitting). Na época em que parou, tinha 97% de acerto no treino e 85% na validação. Ele também confunde Highway com River olhando o fundo e a cor da imagem, não a forma.
 - **v2 (resultado negativo):** variar brilho, contraste e cor atrapalhou. Nessas imagens a cor é uma pista legítima: os tons de verde separam as classes de vegetação. HerbaceousVegetation caiu de 83% para 71%.
@@ -154,7 +154,7 @@ Cada linha é a classe real e soma 1. A diagonal mostra quanto de cada classe o 
 
 A matriz em contagem absoluta está em [`matriz_confusao.png`](experimentos/cnn_v5_filter/figures/matriz_confusao.png).
 
-**Galeria HerbaceousVegetation × PermanentCrop (v5):** acertos e erros das duas classes, com a confiança do modelo embaixo de cada imagem. A análise ainda está pendente.
+**Galeria HerbaceousVegetation × PermanentCrop (v5):** acertos e erros das duas classes, com a confiança do modelo embaixo de cada imagem. A análise não foi feita e fica entre as ideias para continuar.
 
 ![Comparação HerbaceousVegetation × PermanentCrop na v5](experimentos/cnn_v5_filter/figures/comparacao_herbaceous_permanentcrop.png)
 
@@ -162,18 +162,24 @@ A matriz em contagem absoluta está em [`matriz_confusao.png`](experimentos/cnn_
 
 ![Comparação Highway × River na v1](experimentos/cnn_v1_baseline/figures/comparacao_highway_river.png)
 
-## Próximos passos
+## Status
 
-- [x] Matriz de confusão e acurácia por classe
-- [x] Galeria de erros (ver as imagens que o modelo errou)
-- [x] v2: ColorJitter no treino
-- [x] v3: flips no treino
-- [x] v4: Dropout (0,2 e 0,5)
-- [x] v5: o dobro de filtros
-- [x] Retreino de todas as versões na GPU
-- [x] Galeria de erros HerbaceousVegetation × PermanentCrop
-- [ ] Análise da galeria HerbaceousVegetation × PermanentCrop
-- [ ] Curvas de treino (loss e acurácia por época)
-- [ ] BatchNorm, weight decay e scheduler de learning rate
-- [ ] Transfer learning (ResNet18)
-- [ ] Versão com as 13 bandas espectrais
+Projeto encerrado em 04/12/2026, na v5.
+
+**O que foi feito:**
+- Matriz de confusão e acurácia por classe
+- Galeria de erros (ver as imagens que o modelo errou)
+- v2: ColorJitter no treino
+- v3: flips no treino
+- v4: Dropout (0,2 e 0,5)
+- v5: o dobro de filtros
+- Retreino de todas as versões na GPU
+- Galeria de erros HerbaceousVegetation × PermanentCrop
+
+## Ideias para continuar
+
+- Analisar a galeria HerbaceousVegetation × PermanentCrop, para separar os erros em imagens ambíguas e imagens com estrutura visível (talhões, fileiras)
+- Curvas de treino (loss e acurácia por época)
+- BatchNorm, weight decay e scheduler de learning rate
+- Transfer learning (ResNet18) no mesmo dado RGB
+- Versão com as 13 bandas espectrais do Sentinel-2. Cuidado: os CSVs da pasta `EuroSATallBands/` dividem treino, validação e teste de outro jeito que os do RGB (só 251 imagens de teste em comum) e incluem imagens `Bombay_*` que não existem no RGB. Para comparar com as outras versões, use a mesma divisão do RGB, trocando `.jpg` por `.tif`.

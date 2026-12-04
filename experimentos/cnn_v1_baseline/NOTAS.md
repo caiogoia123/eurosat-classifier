@@ -42,7 +42,7 @@ Pior classe: **Highway** (68,4%). As maiores confusões são **HerbaceousVegetat
 
 ## O que aprendi
 
-> **Atenção (04/12/2026):** este texto foi escrito com a rodada em CPU (números no Histórico). As tabelas acima são da rodada na GPU; o texto ainda precisa ser revisto.
+_Os números citados nesta seção são da rodada em CPU (ver Histórico)._
 
 **Overfitting.** Na época em que parou, o modelo tinha 97% de acerto no treino e 85% na validação. Depois da época 14 ele só decorava o treino, e a loss de validação subia.
 

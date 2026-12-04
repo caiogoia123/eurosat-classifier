@@ -62,7 +62,7 @@ Na CPU, com p = 0,5: Highway 90,4% de recall; HerbaceousVegetation → Permanent
 
 ## O que aprendi
 
-> **Atenção (04/12/2026):** este texto foi escrito com a rodada em CPU (ver Histórico). As tabelas de Rodadas e Resultados são da rodada na GPU; o texto ainda precisa ser revisto.
+_Os números citados nesta seção são da rodada em CPU (ver Histórico)._
 
 **Dropout funcionou, e a dose importa.** Com 0,2 o teste subiu 1,7 ponto sobre a v3; com 0,5, mais 1 ponto. A Highway, pior classe desde a v1, passou de 82,8% para 90,4%.
 
