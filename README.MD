@@ -45,13 +45,17 @@ eurosat-classifier/
 
 ## Como rodar
 
+Python 3.13 (o `requirements.txt` não instala no 3.11).
+
 ```bash
 python -m venv .venv
 .venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 ```
 
-Todos os scripts rodam a partir da raiz do projeto. Exemplo com a melhor versão:
+O `requirements.txt` instala o PyTorch com CUDA (`torch 2.15.0+cu132`), para treinar numa GPU NVIDIA. Ele já traz a linha `--extra-index-url` do índice do PyTorch; sem ela, o `pip` não acha as versões com CUDA. Para rodar só em CPU, troque as duas linhas do PyTorch por `torch==2.15.0` e `torchvision==0.29.2` e tire a linha do índice. Os scripts escolhem a GPU sozinhos quando ela está disponível (`torch.cuda.is_available()`).
+
+Todos os scripts rodam a partir da raiz do projeto, com a `.venv` ativa. Exemplo com a melhor versão:
 
 ```bash
 python experimentos/cnn_v5_filter/train.py      # treina e salva o melhor modelo
@@ -76,22 +80,37 @@ O Dropout não tem parâmetros.
 **Protocolo de treino (igual para todas as versões):**
 - Loss: CrossEntropyLoss
 - Otimizador: Adam (lr = 0,001), batch 64, seed 42
-- Early stopping com paciência de 20 épocas sobre a loss de validação. O teto era de 100 épocas; a rodada final da v4 encostou nele e foi refeita com teto de 200 (o resultado não mudou), e a partir daí o teto ficou em 200
+- Early stopping com paciência de 20 épocas sobre a loss de validação. O teto era de 100 épocas; na rodada em CPU, a v4 encostou nele e foi refeita com teto de 200 (o resultado não mudou), e a partir daí o teto ficou em 200. Na GPU, nenhuma versão chegou perto do teto
 - O modelo salvo é o da época com menor loss de validação
 - O teste só é usado no fim, para avaliar o modelo escolhido
-- Treinado em CPU
+- Treinado na GPU (NVIDIA RTX 3050 Ti) desde 04/12/2026. Até 03/12/2026 o treino era em CPU; como a GPU não reproduz os números da CPU, mesmo com a mesma seed, todas as versões foram retreinadas na GPU. Os números da CPU estão no Histórico de cada `NOTAS.md`
 
 ## Evolução do modelo
 
+Rodada na GPU, 04/12/2026:
+
 | Versão | Mudança | Melhor época | Val loss | Teste acc | Teste loss | Recall Highway |
 |---|---|---|---|---|---|---|
-| [v1](experimentos/cnn_v1_baseline/NOTAS.md) | baseline | 14 | 0,410 | 86,41% | 0,412 | 64,0% |
-| [v2](experimentos/cnn_v2_colorjitter/NOTAS.md) | ColorJitter no treino | 16 | 0,456 | 84,52% | 0,448 | 65,2% |
-| [v3](experimentos/cnn_v3_flips/NOTAS.md) | flips horizontal e vertical no treino | 48 | 0,270 | 91,19% | 0,283 | 82,8% |
-| [v4](experimentos/cnn_v4_dropout/NOTAS.md) | Dropout 0,5 antes da última camada | 95 | 0,214 | 93,89% | 0,208 | **90,4%** |
-| [v5](experimentos/cnn_v5_filter/NOTAS.md) | o dobro de filtros (32 / 64 / 128) | 38 | **0,189** | **94,00%** | **0,192** | 88,0% |
+| [v1](experimentos/cnn_v1_baseline/NOTAS.md) | baseline | 15 | 0,439 | 85,81% | 0,428 | 68,4% |
+| [v2](experimentos/cnn_v2_colorjitter/NOTAS.md) | ColorJitter no treino | 15 | 0,470 | 84,22% | 0,445 | 64,4% |
+| [v3](experimentos/cnn_v3_flips/NOTAS.md) | flips horizontal e vertical no treino | 42 | 0,272 | 91,22% | 0,262 | 80,8% |
+| [v4](experimentos/cnn_v4_dropout/NOTAS.md) | Dropout 0,5 antes da última camada | 68 | 0,232 | 93,44% | 0,213 | 86,4% |
+| [v5](experimentos/cnn_v5_filter/NOTAS.md) | o dobro de filtros (32 / 64 / 128) | 44 | **0,196** | **93,85%** | **0,186** | **88,8%** |
+
+Rodada em CPU, até 03/12/2026, para comparação:
+
+| Versão | Melhor época | Val loss | Teste acc | Teste loss | Recall Highway |
+|---|---|---|---|---|---|
+| v1 | 14 | 0,410 | 86,41% | 0,412 | 64,0% |
+| v2 | 16 | 0,456 | 84,52% | 0,448 | 65,2% |
+| v3 | 48 | 0,270 | 91,19% | 0,283 | 82,8% |
+| v4 | 95 | 0,214 | 93,89% | 0,208 | 90,4% |
+| v5 | 38 | 0,189 | 94,00% | 0,192 | 88,0% |
 
 **O que cada versão ensinou:**
+
+> **Atenção (04/12/2026):** os itens abaixo foram escritos com a rodada em CPU e ainda precisam ser revistos com a rodada na GPU.
+
 - **v1:** o modelo decora o treino (overfitting). Na época em que parou, tinha 97% de acerto no treino e 85% na validação. Ele também confunde Highway com River olhando o fundo e a cor da imagem, não a forma.
 - **v2 (resultado negativo):** variar brilho, contraste e cor atrapalhou. Nessas imagens a cor é uma pista legítima: os tons de verde separam as classes de vegetação. HerbaceousVegetation caiu de 83% para 71%.
 - **v3:** girar e espelhar as imagens não muda a classe de uma foto de satélite, mas impede o modelo de decorar. Ele treinou por mais tempo (melhor época 48 contra 14) e ganhou quase 5 pontos.
@@ -100,10 +119,12 @@ O Dropout não tem parâmetros.
 
 ## Resultados (v5, melhor versão)
 
+Rodada na GPU, 04/12/2026:
+
 | Conjunto | Acurácia | Loss |
 |---|---|---|
-| Validação (melhor época: 38) | 93,80% | 0,189 |
-| **Teste** | **94,00%** | **0,192** |
+| Validação (melhor época: 44) | 93,09% | 0,196 |
+| **Teste** | **93,85%** | **0,186** |
 
 ### Por classe (teste)
 
@@ -113,27 +134,31 @@ Cada linha é a classe real e soma 1. A diagonal mostra quanto de cada classe o 
 
 | Classe | Recall v1 | Recall v2 | Recall v3 | Recall v4 | Recall v5 | Precisão v5 |
 |---|---|---|---|---|---|---|
-| AnnualCrop | 84,3% | 88,7% | 94,0% | 93,7% | 94,3% | 90,4% |
-| Forest | 98,0% | 99,0% | 98,7% | 97,3% | 98,7% | 98,7% |
-| HerbaceousVegetation | 83,0% | 71,3% | 84,0% | 88,7% | 92,0% | 91,4% |
-| Highway | 64,0% | 65,2% | 82,8% | **90,4%** | 88,0% | 93,6% |
-| Industrial | 93,6% | 93,6% | 90,4% | 96,0% | 93,2% | 97,5% |
-| Pasture | 78,5% | 75,0% | 88,5% | 91,5% | 91,5% | 94,3% |
-| PermanentCrop | 78,4% | 81,2% | 86,0% | 91,2% | 88,0% | 86,6% |
-| Residential | 99,0% | 96,0% | 99,0% | 99,3% | 99,3% | 99,3% |
-| River | 88,0% | 72,8% | 86,4% | 90,0% | 94,8% | 87,8% |
-| SeaLake | 91,0% | 95,0% | 98,0% | 98,7% | 97,3% | 99,7% |
+| AnnualCrop | 86,7% | 88,3% | 87,7% | 93,7% | 94,3% | 93,7% |
+| Forest | 97,3% | 95,7% | 99,0% | 99,3% | 99,3% | 94,9% |
+| HerbaceousVegetation | 75,7% | 60,0% | 84,0% | 94,0% | 91,0% | 88,1% |
+| Highway | 68,4% | 64,4% | 80,8% | 86,4% | **88,8%** | 96,1% |
+| Industrial | 91,2% | 96,4% | 94,4% | 96,8% | 94,4% | 97,1% |
+| Pasture | 83,0% | 83,0% | 92,0% | 90,0% | 91,0% | 90,5% |
+| PermanentCrop | 73,6% | 81,6% | 86,0% | 82,4% | 85,6% | 91,1% |
+| Residential | 99,3% | 95,7% | 98,7% | 98,3% | 98,3% | 98,0% |
+| River | 88,4% | 80,0% | 90,0% | 90,8% | 94,4% | 89,4% |
+| SeaLake | 90,0% | 94,3% | 97,7% | 98,7% | 98,3% | 98,7% |
 
 - **Recall:** das imagens que eram da classe, quantas o modelo acertou.
 - **Precisão:** das vezes que o modelo chutou a classe, quantas estavam certas.
 
 **Principais erros que sobraram na v5:**
-- **PermanentCrop → HerbaceousVegetation (17 imagens, 7%)** e o caminho inverso (15). É a maior confusão desde a v3, e não mudou nem com mais regularização (v4) nem com mais filtros (v5).
-- **Highway → River (13 imagens, 5%)** e River → Highway (6). Na v1 eram 30 Highways confundidas com River (12%).
+- **PermanentCrop → HerbaceousVegetation (21 imagens, 8%)** e o caminho inverso (8). É a maior confusão desde a v3. Somando os dois sentidos: 41 na v3, 36 na v4 e 29 na v5.
+- **Highway → River (11 imagens, 4%)** e River → Highway (3). Na v1 eram 33 Highways confundidas com River (13%).
 
 A matriz em contagem absoluta está em [`matriz_confusao.png`](experimentos/cnn_v5_filter/figures/matriz_confusao.png).
 
-**Por que o modelo confundia Highway com River (análise da v1):** as Highways confundidas com River têm fundo de floresta escura, o mesmo contexto dos rios. O modelo olhava mais a cor e o fundo do que a forma da faixa.
+**Galeria HerbaceousVegetation × PermanentCrop (v5):** acertos e erros das duas classes, com a confiança do modelo embaixo de cada imagem. A análise ainda está pendente.
+
+![Comparação HerbaceousVegetation × PermanentCrop na v5](experimentos/cnn_v5_filter/figures/comparacao_herbaceous_permanentcrop.png)
+
+**Por que o modelo confundia Highway com River (análise da v1):** as Highways confundidas com River têm fundo de floresta escura, o mesmo contexto dos rios. O modelo olhava mais a cor e o fundo do que a forma da faixa. A análise foi feita na rodada em CPU; a figura abaixo foi regerada com o modelo da GPU.
 
 ![Comparação Highway × River na v1](experimentos/cnn_v1_baseline/figures/comparacao_highway_river.png)
 
@@ -145,7 +170,9 @@ A matriz em contagem absoluta está em [`matriz_confusao.png`](experimentos/cnn_
 - [x] v3: flips no treino
 - [x] v4: Dropout (0,2 e 0,5)
 - [x] v5: o dobro de filtros
-- [ ] Galeria de erros HerbaceousVegetation × PermanentCrop
+- [x] Retreino de todas as versões na GPU
+- [x] Galeria de erros HerbaceousVegetation × PermanentCrop
+- [ ] Análise da galeria HerbaceousVegetation × PermanentCrop
 - [ ] Curvas de treino (loss e acurácia por época)
 - [ ] BatchNorm, weight decay e scheduler de learning rate
 - [ ] Transfer learning (ResNet18)

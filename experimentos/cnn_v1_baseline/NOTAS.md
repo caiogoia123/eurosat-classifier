@@ -12,32 +12,37 @@ Primeira versão: CNN simples construída do zero, sem augmentation nem regulari
 - CrossEntropyLoss, Adam (lr = 0,001), batch 64, seed 42
 - Até 100 épocas, early stopping com paciência de 20 épocas sobre a loss de validação
 - Transform: só `ToTensor()`
+- Treinado na GPU (NVIDIA RTX 3050 Ti) desde 04/12/2026; antes, em CPU (ver Histórico)
 
 ## Resultados
 
+Rodada na GPU, 04/12/2026.
+
 | Conjunto | Acurácia | Loss |
 |---|---|---|
-| Validação (melhor época: 14) | 86,11% | 0,410 |
-| **Teste** | **86,41%** | **0,412** |
+| Validação (melhor época: 15) | 84,87% | 0,439 |
+| **Teste** | **85,81%** | **0,428** |
 
-O treino parou na época 34, depois de 20 épocas sem melhora. O maior intervalo entre dois recordes de `val_loss` foi de 3 épocas, então a paciência maior não mudou nada.
+O treino parou na época 35, depois de 20 épocas sem melhora. O maior intervalo entre dois recordes de `val_loss` foi de 3 épocas (11 → 14).
 
 | Classe | Recall | Precisão |
 |---|---|---|
-| AnnualCrop | 84,3% | 91,7% |
-| Forest | 98,0% | 89,9% |
-| HerbaceousVegetation | 83,0% | 83,6% |
-| Highway | **64,0%** | 82,1% |
-| Industrial | 93,6% | 94,0% |
-| Pasture | 78,5% | 86,3% |
-| PermanentCrop | 78,4% | 73,1% |
-| Residential | 99,0% | 90,0% |
-| River | 88,0% | 74,8% |
-| SeaLake | 91,0% | 97,2% |
+| AnnualCrop | 86,7% | 90,9% |
+| Forest | 97,3% | 92,4% |
+| HerbaceousVegetation | 75,7% | 83,8% |
+| Highway | **68,4%** | 78,4% |
+| Industrial | 91,2% | 93,8% |
+| Pasture | 83,0% | 83,4% |
+| PermanentCrop | 73,6% | 75,4% |
+| Residential | 99,3% | 85,1% |
+| River | 88,4% | 73,4% |
+| SeaLake | 90,0% | 99,3% |
 
-Pior classe: **Highway**. A maior confusão é **Highway → River**: 30 imagens, ou 12% das Highways.
+Pior classe: **Highway** (68,4%). As maiores confusões são **HerbaceousVegetation → PermanentCrop** (34 imagens, 11% das HerbaceousVegetation) e **Highway → River** (33 imagens, 13% das Highways).
 
 ## O que aprendi
+
+> **Atenção (04/12/2026):** este texto foi escrito com a rodada em CPU (números no Histórico). As tabelas acima são da rodada na GPU; o texto ainda precisa ser revisto.
 
 **Overfitting.** Na época em que parou, o modelo tinha 97% de acerto no treino e 85% na validação. Depois da época 14 ele só decorava o treino, e a loss de validação subia.
 
@@ -48,9 +53,12 @@ Pior classe: **Highway**. A maior confusão é **Highway → River**: 30 imagens
 | Rodada | Protocolo | Melhor época | Teste |
 |---|---|---|---|
 | Original | até 40 épocas, paciência 5 | 14 | 86,59% (loss 0,398); Highway 60%, Highway → River 44 |
-| Atual | até 100 épocas, paciência 20 | 14 | 86,41% (loss 0,412) |
+| CPU | até 100 épocas, paciência 20 | 14 | 86,41% (loss 0,412); val 86,11% (loss 0,410); Highway 64,0%, Highway → River 30 |
+| **GPU (04/12/2026)** | até 100 épocas, paciência 20 | 15 | 85,81% (loss 0,428); val 84,87% (loss 0,439); Highway 68,4%, Highway → River 33 |
 
-A diferença entre as duas é ruído: mesma época escolhida, e as contas em paralelo na CPU mudam um pouco os arredondamentos.
+A diferença entre as duas primeiras é ruído: mesma época escolhida, e as contas em paralelo na CPU mudam um pouco os arredondamentos.
+
+Na GPU, mesmo com a mesma seed, as contas são feitas em outra ordem, e os números não reproduzem os da CPU. Por isso todas as versões foram retreinadas na GPU, para a comparação entre elas continuar no mesmo hardware.
 
 ## Próximo passo
 

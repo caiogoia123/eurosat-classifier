@@ -1,4 +1,6 @@
-﻿asttokens==3.0.2
+﻿# PyTorch com CUDA 13.2 (GPU NVIDIA). Para CPU, trocar por torch==2.15.0 e torchvision==0.29.2 e tirar a linha abaixo
+--extra-index-url https://download.pytorch.org/whl/cu132
+asttokens==3.0.2
 colorama==0.4.6
 comm==0.2.3
 contourpy==1.4.0
@@ -38,8 +40,8 @@ pyzmq==27.3.0
 setuptools==84.2.1
 stack-data==0.6.3
 sympy==1.14.0
-torch==2.15.0
-torchvision==0.29.2
+torch==2.15.0+cu132
+torchvision==0.29.1+cu132
 tornado==6.6
 traitlets==5.16.1
 typing_extensions==4.16.0

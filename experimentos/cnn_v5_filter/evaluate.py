@@ -63,12 +63,15 @@ test_correct = 0
 loss_fn = nn.CrossEntropyLoss()
 all_preds = []
 all_labels = []
+all_conf = []
+
 
 with torch.no_grad():
     for imgs, labels in test_loader:
         imgs, labels = imgs.to(device), labels.to(device)
         preds = model(imgs)         
-        guess = preds.argmax(dim=1)                     
+        guess = preds.argmax(dim=1)
+        all_conf.append(preds.softmax(dim=1).max(dim=1).values)                             
         
         test_loss += loss_fn(preds, labels).item()                   
         test_correct += (guess == labels).sum().item()
@@ -78,6 +81,7 @@ with torch.no_grad():
 
 all_preds = torch.cat(all_preds)
 all_labels = torch.cat(all_labels)
+all_conf = torch.cat(all_conf)
 
 print(f"Formato das predição : {all_preds.shape} | Formato das Respostas : {all_labels.shape}")
 
@@ -183,15 +187,19 @@ idx_errors = torch.where((all_labels==3) & (all_preds==8))[0]
 idx_acertos_highway = torch.where((all_labels==3) & (all_preds==3))[0]
 idx_acertos_river = torch.where((all_labels==8) & (all_preds==8))[0]
 
-def comparar_galerias(grupos, dataset, caminho, n=8):
-    fig, axes = plt.subplots(len(grupos), n, figsize=(n * 1.8, len(grupos) * 2.1))
+def comparar_galerias(grupos, dataset, caminho, n=8, confiancas=None):
+    fig, axes = plt.subplots(len(grupos), n, figsize=(n * 1.8, len(grupos) * 2.3))
     for linha, (titulo, indices) in enumerate(grupos.items()):
         for coluna in range(n):
             ax = axes[linha, coluna]
             ax.axis("off")
             if coluna < len(indices):
-                img, _ = dataset[indices[coluna].item()]
+                i = indices[coluna].item()
+                img, _ = dataset[i]
                 ax.imshow(img.permute(1, 2, 0))
+                if confiancas is not None:
+                    ax.text(0.5, -0.06, f"{confiancas[i]:.0%}", transform=ax.transAxes,
+                            ha="center", va="top", fontsize=8)
         axes[linha, 0].set_title(titulo, loc="left", fontsize=10, fontweight="bold")
     fig.tight_layout()
     Path(caminho).parent.mkdir(parents=True, exist_ok=True)
@@ -204,7 +212,28 @@ comparar_galerias({
     "Highway → River (erros)":  idx_errors,
     "River certos":             idx_acertos_river,
 }, test_ds, FIG_DIR / "comparacao_highway_river.png")
-plt.show()
+
+
+# -------- Galeria HerbaceousVegetation x PermanentCrop -------
+HERB, PERM = label_map["HerbaceousVegetation"], label_map["PermanentCrop"]
+
+grupos_herb_perm = {
+    "Herbaceous certas":                  torch.where((all_labels == HERB) & (all_preds == HERB))[0],
+    "Herbaceous → PermanentCrop (erros)": torch.where((all_labels == HERB) & (all_preds == PERM))[0],
+    "PermanentCrop → Herbaceous (erros)": torch.where((all_labels == PERM) & (all_preds == HERB))[0],
+    "PermanentCrop certas":               torch.where((all_labels == PERM) & (all_preds == PERM))[0],
+}
+
+for titulo, idx in grupos_herb_perm.items():
+    print(f"{titulo}: {len(idx)} imagens | confiança média {all_conf[idx].mean():.1%}")
+
+n_erros = max(len(grupos_herb_perm["Herbaceous → PermanentCrop (erros)"]),
+              len(grupos_herb_perm["PermanentCrop → Herbaceous (erros)"]))
+
+comparar_galerias(grupos_herb_perm, test_ds,
+                  FIG_DIR / "comparacao_herbaceous_permanentcrop.png",
+                  n=n_erros, confiancas=all_conf)
+
 
 
 plt.show()

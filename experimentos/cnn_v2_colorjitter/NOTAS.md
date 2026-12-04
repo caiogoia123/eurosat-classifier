@@ -12,27 +12,36 @@ A validação e o teste continuam só com `ToTensor()`.
 
 ## Resultados
 
+Rodada na GPU, 04/12/2026.
+
 | Conjunto | Acurácia | Loss |
 |---|---|---|
-| Validação (melhor época: 16) | 84,41% | 0,456 |
-| **Teste** | **84,52%** | **0,448** |
+| Validação (melhor época: 15) | 83,72% | 0,470 |
+| **Teste** | **84,22%** | **0,445** |
 
-O treino parou na época 36. O maior intervalo entre dois recordes de `val_loss` foi de 4 épocas.
+O treino parou na época 35. O maior intervalo entre dois recordes de `val_loss` foi de 2 épocas.
 
 | Classe | Recall | Δ vs v1 | Precisão |
 |---|---|---|---|
-| AnnualCrop | 88,7% | +4,3 | 87,2% |
-| Forest | 99,0% | +1,0 | 85,3% |
-| HerbaceousVegetation | **71,3%** | **−11,7** | 77,5% |
-| Highway | 65,2% | +1,2 | 76,9% |
-| Industrial | 93,6% | 0,0 | 92,9% |
-| Pasture | 75,0% | −3,5 | 80,6% |
-| PermanentCrop | 81,2% | +2,8 | 65,5% |
-| Residential | 96,0% | −3,0 | 95,1% |
-| River | **72,8%** | **−15,2** | 82,7% |
-| SeaLake | 95,0% | +4,0 | 99,0% |
+| AnnualCrop | 88,3% | +1,6 | 90,1% |
+| Forest | 95,7% | −1,6 | 95,7% |
+| HerbaceousVegetation | **60,0%** | **−15,7** | 86,1% |
+| Highway | 64,4% | −4,0 | 70,3% |
+| Industrial | 96,4% | +5,2 | 87,0% |
+| Pasture | 83,0% | 0,0 | 79,0% |
+| PermanentCrop | 81,6% | +8,0 | 65,0% |
+| Residential | 95,7% | −3,6 | 94,1% |
+| River | **80,0%** | **−8,4** | 72,2% |
+| SeaLake | 94,3% | +4,3 | 99,3% |
+
+**Principais erros:**
+- HerbaceousVegetation → PermanentCrop: 62 (21% das HerbaceousVegetation; eram 34 na v1)
+- Highway → River: 30, e River → Highway: 25
+- Highway → PermanentCrop: 20
 
 ## O que aprendi
+
+> **Atenção (04/12/2026):** este texto foi escrito com a rodada em CPU (números no Histórico). As tabelas acima são da rodada na GPU; o texto ainda precisa ser revisto.
 
 **Resultado negativo: a cor é uma pista legítima.** Nessas imagens, os tons de verde são o que separa as classes de vegetação. Tirando essa pista:
 - **HerbaceousVegetation → PermanentCrop** saltou para 55 imagens (18%), contra 19 na v1.
@@ -50,7 +59,8 @@ Outros pontos:
 | Rodada | Protocolo | Teste |
 |---|---|---|
 | Original | até 40 épocas, paciência 5 | 84,59% (loss 0,441) |
-| Atual | até 100 épocas, paciência 20 | 84,52% (loss 0,448) |
+| CPU | até 100 épocas, paciência 20 | 84,52% (loss 0,448); melhor época 16, val 84,41% (loss 0,456); HerbaceousVegetation 71,3%, River 72,8% |
+| **GPU (04/12/2026)** | até 100 épocas, paciência 20 | 84,22% (loss 0,445); melhor época 15, val 83,72% (loss 0,470); HerbaceousVegetation 60,0%, River 80,0% |
 
 ## Próximo passo
 
