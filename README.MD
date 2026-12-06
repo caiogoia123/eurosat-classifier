@@ -8,6 +8,8 @@ Projeto de estudo de **deep learning**: classificação de imagens de satélite 
 
 AnnualCrop · Forest · HerbaceousVegetation · Highway · Industrial · Pasture · PermanentCrop · Residential · River · SeaLake
 
+![Três imagens de treino de cada classe](figures/amostras_dataset.png)
+
 | Split | Imagens |
 |---|---|
 | Treino | 18.900 |
@@ -39,7 +41,9 @@ eurosat-classifier/
 │   │   └── runs/
 │   │       ├── p0.2/                 # train, evaluate, models, figures
 │   │       └── p0.5/                 # valor escolhido
-│   └── cnn_v5_filter/                # mesma estrutura da v1
+│   ├── cnn_v5_filter/                # mesma estrutura da v1
+│   └── compare_versions.py           # gráficos que comparam as versões (lê os logs de models/)
+├── figures/                          # gráficos do compare_versions.py
 └── requirements.txt
 ```
 
@@ -60,6 +64,7 @@ Todos os scripts rodam a partir da raiz do projeto, com a `.venv` ativa. Exemplo
 ```bash
 python experimentos/cnn_v5_filter/train.py      # treina e salva o melhor modelo
 python experimentos/cnn_v5_filter/evaluate.py   # avalia no teste e salva as figuras
+python experimentos/compare_versions.py         # gráficos de comparação (precisa dos logs de treino e avaliação de cada versão)
 ```
 
 ## Modelo
@@ -96,6 +101,12 @@ Rodada na GPU, 04/12/2026:
 | [v3](experimentos/cnn_v3_flips/NOTAS.md) | flips horizontal e vertical no treino | 42 | 0,272 | 91,22% | 0,262 | 80,8% |
 | [v4](experimentos/cnn_v4_dropout/NOTAS.md) | Dropout 0,5 antes da última camada | 68 | 0,232 | 93,44% | 0,213 | 86,4% |
 | [v5](experimentos/cnn_v5_filter/NOTAS.md) | o dobro de filtros (32 / 64 / 128) | 44 | **0,196** | **93,85%** | **0,186** | **88,8%** |
+
+![Acurácia no teste por versão](figures/evolucao_acuracia.png)
+
+**Curvas de treino:** na v1 e na v2, a loss de validação para de cair por volta da época 15 e volta a subir, enquanto a de treino continua caindo: é o overfitting. A partir da v3 as duas curvas ficam próximas por muito mais épocas. A linha tracejada marca a época do modelo salvo.
+
+![Loss de treino e de validação por época, v1 a v5](figures/curvas_aprendizado.png)
 
 Rodada em CPU, até 03/12/2026, para comparação:
 
@@ -148,6 +159,10 @@ Cada linha é a classe real e soma 1. A diagonal mostra quanto de cada classe o 
 - **Recall:** das imagens que eram da classe, quantas o modelo acertou.
 - **Precisão:** das vezes que o modelo chutou a classe, quantas estavam certas.
 
+O mesmo recall em forma de mapa de calor: dá para ver a queda da HerbaceousVegetation na v2 e a Highway subindo de 68% para 89%.
+
+![Recall por classe em cada versão](figures/recall_por_classe.png)
+
 **Principais erros que sobraram na v5:**
 - **PermanentCrop → HerbaceousVegetation (21 imagens, 8%)** e o caminho inverso (8). É a maior confusão desde a v3. Somando os dois sentidos: 41 na v3, 36 na v4 e 29 na v5.
 - **Highway → River (11 imagens, 4%)** e River → Highway (3). Na v1 eram 33 Highways confundidas com River (13%).
@@ -175,11 +190,11 @@ Projeto encerrado em 04/12/2026, na v5.
 - v5: o dobro de filtros
 - Retreino de todas as versões na GPU
 - Galeria de erros HerbaceousVegetation × PermanentCrop
+- Gráficos de comparação entre versões: acurácia, curvas de treino, recall por classe e amostras do dataset (`experimentos/compare_versions.py`)
 
 ## Ideias para continuar
 
 - Analisar a galeria HerbaceousVegetation × PermanentCrop, para separar os erros em imagens ambíguas e imagens com estrutura visível (talhões, fileiras)
-- Curvas de treino (loss e acurácia por época)
 - BatchNorm, weight decay e scheduler de learning rate
 - Transfer learning (ResNet18) no mesmo dado RGB
 - Versão com as 13 bandas espectrais do Sentinel-2. Cuidado: os CSVs da pasta `EuroSATallBands/` dividem treino, validação e teste de outro jeito que os do RGB (só 251 imagens de teste em comum) e incluem imagens `Bombay_*` que não existem no RGB. Para comparar com as outras versões, use a mesma divisão do RGB, trocando `.jpg` por `.tif`.
